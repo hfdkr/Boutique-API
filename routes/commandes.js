@@ -1,11 +1,6 @@
 import express from "express";
-import { PrismaClient, Prisma, StatutCommande } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-
-// Prisma 7 connects to PostgreSQL through a driver adapter (the "pg" package).
-// DATABASE_URL comes from .env, loaded at the top of server.js.
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
-const prisma = new PrismaClient({ adapter });
+import prisma from "../lib/prisma.js";
+import { Prisma, StatutCommande } from "@prisma/client";
 
 const router = express.Router();
 

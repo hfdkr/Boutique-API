@@ -1,10 +1,5 @@
 import express from "express";
-import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-
-// Create the PostgreSQL adapter and Prisma client for this router.
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
-const prisma = new PrismaClient({ adapter });
+import prisma from "../lib/prisma.js";
 
 const router = express.Router();
 const MAX_INT = 2147483647;
