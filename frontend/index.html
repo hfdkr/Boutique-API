@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord · Boutique Admin</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS (CDN, development) and Lucide icons -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+  <script src="https://unpkg.com/lucide@1.95.0/dist/umd/lucide.min.js"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900 antialiased">
+  <!-- js/layout.js draws the sidebar, the top bar and the page content here -->
+  <div id="app"></div>
+
+  <noscript>
+    <p class="p-8 text-center text-sm text-slate-600">Cette application a besoin de JavaScript.</p>
+  </noscript>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>
