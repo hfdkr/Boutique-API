@@ -32,7 +32,7 @@ content.innerHTML = `
   <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
     <div class="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center lg:justify-between">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        ${searchInputHtml("Rechercher un client ou un n° de commande…")}
+        ${searchInputHtml("Client ou n° de commande…")}
         ${filterSelectHtml({ name: "statut", label: "Filtrer par statut", allLabel: "Tous les statuts", options: STATUT_OPTIONS })}
       </div>
       <p data-count class="text-sm text-slate-500"></p>

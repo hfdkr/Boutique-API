@@ -52,9 +52,13 @@ Boutique-API/
 ├── middlewares/
 │   ├── notFound.js            # 404 for unknown routes
 │   └── errorHandler.js        # centralized error handling
-├── frontend/                  # admin interface, in progress (see section 12)
+├── frontend/                  # admin dashboard: HTML + Tailwind + vanilla JS (see section 12)
+│   ├── index.html             # Tableau de bord
+│   ├── pages/                 # clients, categories, produits, commandes, lignes-commande, avis
+│   ├── js/                    # api.js, layout.js, ui.js, crud.js, format.js + one script per page
+│   └── assets/images/logo.svg
 ├── prisma.config.js           # Prisma 7 configuration (database URL for the CLI)
-├── server.js                  # Express application
+├── server.js                  # Express application (CORS, routes, error handling)
 ├── tests.http                 # HTTP tests (VS Code REST Client)
 ├── .env                       # your local settings, never committed
 ├── package.json
@@ -238,7 +242,7 @@ Resources: `/clients`, `/categories`, `/produits`, `/commandes`, `/lignesCommand
 - A PATCH must contain **at least one accepted field**, otherwise **400** (`Aucun champ à modifier`).
 - Text values are trimmed (outer spaces removed).
 - Ids sent in a body (`clientId`, `produitId`…) must be JSON **numbers**: `1`, not `"1"`.
-- Prices are **returned as text** (`"19.99"`) so that no cent is lost. They can be sent as a number (`19.99`) or as text (`"19.99"`).
+- Prices (`prix`, `prixUnitaire`) are **returned as text** so that no cent is lost, **without trailing zeros**: `"19.99"`, `"18.5"` for 18.50, `"12313"` for 12 313.00. The order `total` always has 2 decimals (`"12313.00"`). Prices can be sent as a number (`19.99`) or as text (`"19.99"`).
 - Dates are returned in ISO format (`"2026-12-22T10:00:00.000Z"`).
 
 ---
@@ -605,20 +609,73 @@ PATCH or DELETE on an id that does not exist:
 
 ---
 
-## 12. Current status and known limitations
+## 12. Frontend (admin dashboard)
+
+A French admin interface in `frontend/`, built with **HTML5, Tailwind CSS (CDN), vanilla JavaScript (ES modules)** and **Lucide** icons. No build step and no npm package: it only calls the API above with `fetch`.
+
+### Run it
+
+1. Start the API: `npm run dev`.
+2. In VS Code, install the **Live Server** extension, right-click `frontend/index.html` → **Open with Live Server**.
+   It opens `http://127.0.0.1:5500/frontend/index.html`.
+3. An internet connection is needed (Tailwind, Lucide and the Inter font come from CDNs).
+
+> Opening the HTML file with a double-click (`file://`) does not work: browsers block JavaScript modules there.
+
+### CORS
+
+The page (`http://127.0.0.1:5500`) and the API (`http://localhost:3000`) are different origins, so the browser only lets the page read the API's answers if the API allows it. `server.js` contains a small CORS middleware that allows **only** these two origins and answers the browser's `OPTIONS` "preflight" requests:
+
+```js
+const ALLOWED_ORIGINS = ["http://127.0.0.1:5500", "http://localhost:5500"];
+```
+
+To serve the frontend from another address, add it to this list. Postman and `tests.http` are not affected by CORS.
+
+### Pages
+
+| Page | File | Features |
+|---|---|---|
+| Tableau de bord | `index.html` | Counts of clients, produits, catégories, commandes; 5 most recent orders with totals; inventory (units, stock value, out of stock, products to restock); products per category |
+| Clients | `pages/clients.html` | List, search, details (with the client's orders and reviews), create, edit, delete |
+| Catégories | `pages/categories.html` | List with description and number of products, search, create, edit, delete |
+| Produits | `pages/produits.html` | List with price, stock and category, "Stock faible" (5 or less) and "Rupture" badges, search, filters by category and stock level, create, edit, delete |
+| Commandes | `pages/commandes.html` | List with client, date, status, number of items and total, search, status filter, details (client, lines, total), status update |
+| Lignes de commande | `pages/lignes-commande.html` | List with order, product, quantity, unit price and subtotal, filter by order (`?commande=1`), create (price pre-filled from the product), edit quantity and price, delete |
+| Avis | `pages/avis.html` | Review cards (stars, client, product, comment), average rating, search, filter by rating, create, edit rating and comment, delete |
+
+### How it is organised
+
+| File | Role |
+|---|---|
+| `js/api.js` | The **only** file that calls `fetch`: base URL, JSON, French error messages |
+| `js/layout.js` | Sidebar, top bar, mobile menu, "API connectée / injoignable" badge |
+| `js/ui.js` | Modal, confirmation, notifications, loading / empty / error states, toolbar pieces |
+| `js/crud.js` | Form fields, the "form in a modal" and "confirm then delete" flows, validation rules shared with the API |
+| `js/format.js` | Prices in **DH** (calculated in cents), dates, status and stock badges, stars, HTML escaping |
+
+Every value coming from the API is escaped before being inserted in the page, and a success message is shown **only** after the API answered with a 2xx status.
+
+### Not in the interface
+
+- Creating or deleting a **commande** (the API supports it: use Postman or `tests.http`).
+- Changing the commande or produit of an existing **ligne**, or the client or produit of an existing **avis** (the form only edits quantity/price and rating/comment).
+
+---
+
+## 13. Current status and known limitations
 
 | Topic | Status |
 |---|---|
 | Automated tests | Not set up yet: `npm test` only prints "no test specified". A Vitest + Supertest plan on a separate test database is pending. |
-| CORS | **Not configured.** A web page served from another address (e.g. `http://127.0.0.1:5500`) cannot call the API. Postman and `tests.http` are not affected. |
-| `frontend/` | Admin interface in progress (HTML, Tailwind CSS CDN, vanilla JavaScript): Tableau de bord and Clients pages. It cannot load data until CORS is configured. Open `frontend/index.html` with the VS Code **Live Server** extension. |
+| Frontend write actions | Create / edit / delete forms have been checked for client-side validation only; they have not yet been run against the database. |
 | 409 responses | The `fields` property of a "value already used" error stays empty with the Prisma 7 adapter; the status code and the message are correct. |
 | `tests.http` | Covers Clients, Commandes and Lignes de commande; no requests yet for Catégories, Produits and Avis. |
 | Search, filters, pagination | Not available in the API: `GET /<resource>` always returns the full list. |
 
 ---
 
-## 13. Troubleshooting
+## 14. Troubleshooting
 
 | Problem | Solution |
 |---|---|
@@ -628,4 +685,5 @@ PATCH or DELETE on an id that does not exist:
 | `Cannot find module '.prisma/client/default'` | Run `npx prisma generate` |
 | `EADDRINUSE :3000` | The server is already running, or change `PORT` in `.env` |
 | `require is not defined in ES module scope` | Use `import` instead of `require` (the project uses ES Modules) |
-| Browser console: `blocked by CORS policy` | CORS is not configured yet (section 12) |
+| Browser console: `blocked by CORS policy` | The page is not opened from an allowed address: use Live Server on port 5500, or add the address to `ALLOWED_ORIGINS` in `server.js` (section 12) |
+| Frontend shows "API injoignable" | The API is not running (`npm run dev`), or see the CORS line above |

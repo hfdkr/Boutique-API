@@ -1,7 +1,7 @@
 // Tableau de bord: every number is calculated from the real API lists.
 // Nothing is invented: an empty database shows empty states, not fake figures.
 import { api } from "./api.js";
-import { renderLayout, setApiStatus } from "./layout.js";
+import { renderLayout, setApiStatus, pageUrl } from "./layout.js";
 import { loadingState, emptyState, renderError, refreshIcons } from "./ui.js";
 import {
   escapeHtml, formatDate, formatMoney, toCents, fullName, statutBadge, stockBadge,
@@ -66,18 +66,18 @@ function renderDashboard({ clients, produits, categories, commandes, lignes }) {
 
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
       <section class="rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
-        ${cardHeader("Commandes récentes", `Les ${RECENT_ORDERS_COUNT} dernières commandes`)}
+        ${cardHeader("Commandes récentes", `Les ${RECENT_ORDERS_COUNT} dernières commandes`, "commandes")}
         ${recentOrdersHtml(commandes, totalsByCommande(lignes))}
       </section>
 
       <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
-        ${cardHeader("Inventaire", `Stock faible : ${LOW_STOCK_THRESHOLD} unités ou moins`)}
+        ${cardHeader("Inventaire", `Stock faible : ${LOW_STOCK_THRESHOLD} unités ou moins`, "produits")}
         ${inventoryHtml(produits)}
       </section>
     </div>
 
     <section class="mt-6 rounded-xl border border-slate-200 bg-white shadow-sm">
-      ${cardHeader("Produits par catégorie", "Nombre de produits dans chaque catégorie")}
+      ${cardHeader("Produits par catégorie", "Nombre de produits dans chaque catégorie", "categories")}
       ${categoriesHtml(categories, produits)}
     </section>`;
   refreshIcons();
@@ -97,11 +97,19 @@ function statCard({ label, value, icon, hint }) {
     </div>`;
 }
 
-function cardHeader(title, subtitle) {
+// linkPage: optional menu id (e.g. "commandes") for a "Voir tout" link.
+function cardHeader(title, subtitle, linkPage = null) {
+  const link = linkPage
+    ? `<a href="${pageUrl(linkPage)}" class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-500">
+         Voir tout<i data-lucide="arrow-right" class="size-4"></i></a>`
+    : "";
   return `
-    <div class="border-b border-slate-200 px-5 py-4">
-      <h2 class="text-sm font-semibold text-slate-900">${escapeHtml(title)}</h2>
-      <p class="mt-0.5 text-xs text-slate-500">${escapeHtml(subtitle)}</p>
+    <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-900">${escapeHtml(title)}</h2>
+        <p class="mt-0.5 text-xs text-slate-500">${escapeHtml(subtitle)}</p>
+      </div>
+      ${link}
     </div>`;
 }
 
