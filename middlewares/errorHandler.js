@@ -12,6 +12,11 @@ function errorHandler(err, req, res, next) {
     return res.status(409).json({ error: "Cette valeur est déjà utilisée", fields: err.meta?.target });
   }
 
+  // Prisma: foreign key constraint (e.g. deleting a client who still has commandes).
+  if (err.code === "P2003") {
+    return res.status(409).json({ error: "Opération impossible : cette ressource est liée à d'autres données" });
+  }
+
   // Prisma: record to update or delete does not exist.
   if (err.code === "P2025") {
     return res.status(404).json({ error: "Ressource introuvable" });
@@ -27,4 +32,4 @@ function errorHandler(err, req, res, next) {
   return res.status(500).json({ error: "Erreur interne du serveur" });
 }
 
-module.exports = errorHandler;
+export default errorHandler;

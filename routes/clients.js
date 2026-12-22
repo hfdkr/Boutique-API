@@ -1,6 +1,6 @@
-const express = require("express");
-const { PrismaClient } = require("@prisma/client");
-const { PrismaPg } = require("@prisma/adapter-pg");
+import express from "express";
+import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 // Prisma 7 connects to PostgreSQL through a driver adapter (the "pg" package).
 // DATABASE_URL comes from .env, loaded at the top of server.js.
@@ -13,6 +13,7 @@ const REQUIRED_FIELDS = ["nom", "prenom", "email"];
 const OPTIONAL_FIELDS = ["telephone", "adresse"];
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[0-9+\s().-]{6,20}$/;
+const MAX_INT = 2147483647; // largest value of a PostgreSQL "integer" column
 
 // Creates an error that the errorHandler middleware will turn into a response.
 function httpError(status, message, details) {
@@ -25,7 +26,7 @@ function httpError(status, message, details) {
 // Turns the ":id" URL parameter into a positive integer, or throws a 400.
 function parseId(rawId) {
   const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!Number.isInteger(id) || id <= 0 || id > MAX_INT) {
     throw httpError(400, "L'id doit être un entier positif");
   }
   return id;
@@ -126,4 +127,4 @@ router.delete("/:id", async (req, res) => {
   res.status(200).json({ message: `Client ${id} supprimé`, client });
 });
 
-module.exports = router;
+export default router;

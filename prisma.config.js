@@ -1,9 +1,9 @@
-require("dotenv").config({ quiet: true });
-const { defineConfig } = require("prisma/config");
+import "dotenv/config";
+import { defineConfig } from "prisma/config";
 
 // Prisma 7 reads the database URL for migrations from this file
 // (a "url" in schema.prisma is no longer allowed).
-module.exports = defineConfig({
+export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",

@@ -7,12 +7,46 @@ datasource db {
 }
 
 model Client {
-  id        Int      @id @default(autoincrement())
+  id        Int        @id @default(autoincrement())
   nom       String
   prenom    String
-  email     String   @unique
+  email     String     @unique
   telephone String?
   adresse   String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  commandes Commande[]
+}
+
+enum StatutCommande {
+  EN_ATTENTE
+  PAYEE
+  EXPEDIEE
+  LIVREE
+  ANNULEE
+}
+
+model Commande {
+  id           Int             @id @default(autoincrement())
+  dateCommande DateTime        @default(now())
+  statut       StatutCommande  @default(EN_ATTENTE)
+  clientId     Int
+  client       Client          @relation(fields: [clientId], references: [id])
+  lignes       LigneCommande[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model LigneCommande {
+  id           Int      @id @default(autoincrement())
+  quantite     Int
+  prixUnitaire Decimal  @db.Decimal(10, 2)
+  commandeId   Int
+  commande     Commande @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  // Plain Int for now: the relation to Produit will be added once Member B's model exists.
+  produitId    Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([commandeId, produitId])
 }

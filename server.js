@@ -1,14 +1,16 @@
-// Load .env first, before the other files read process.env.
-require("dotenv").config({ quiet: true });
+// Must be the first import: loads .env before the routes read process.env.
+import "dotenv/config";
+
+import express from "express";
+import clientsRouter from "./routes/clients.js";
+import commandesRouter from "./routes/commandes.js";
+import lignesCommandeRouter from "./routes/lignesCommande.js";
+import notFound from "./middlewares/notFound.js";
+import errorHandler from "./middlewares/errorHandler.js";
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL manquant : ajoutez-le dans le fichier .env");
 }
-
-const express = require("express");
-const clientsRouter = require("./routes/clients");
-const notFound = require("./middlewares/notFound");
-const errorHandler = require("./middlewares/errorHandler");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,6 +18,8 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 app.use("/clients", clientsRouter);
+app.use("/commandes", commandesRouter);
+app.use("/lignesCommande", lignesCommandeRouter);
 
 // Must stay after all routes.
 app.use(notFound);

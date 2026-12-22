@@ -104,3 +104,221 @@ DELETE {{baseUrl}}/clients/{{clientId}}
 
 ### 16. Get the deleted client again -> 404
 GET {{baseUrl}}/clients/{{clientId}}
+
+### 17. Id too large for the database -> 400
+GET {{baseUrl}}/clients/99999999999
+
+
+### ============ COMMANDES ============
+### Run these in order: C1 creates the client used by the whole section.
+
+### C1. Create a client for the commandes -> 201
+# @name clientCommande
+POST {{baseUrl}}/clients
+Content-Type: application/json
+
+{
+  "nom": "Haddad",
+  "prenom": "Karim",
+  "email": "karim.haddad@example.com"
+}
+
+### Id of that client
+@cmdClientId = {{clientCommande.response.body.id}}
+
+### C2. Create a commande (statut defaults to EN_ATTENTE) -> 201
+# @name createCommande
+POST {{baseUrl}}/commandes
+Content-Type: application/json
+
+{
+  "clientId": {{cmdClientId}}
+}
+
+### Id of the commande created above
+@commandeId = {{createCommande.response.body.id}}
+
+### C3. Get all commandes -> 200
+GET {{baseUrl}}/commandes
+
+### C4. Get one commande (with client, lignes and total) -> 200
+GET {{baseUrl}}/commandes/{{commandeId}}
+
+### C5. Update the statut -> 200
+PATCH {{baseUrl}}/commandes/{{commandeId}}
+Content-Type: application/json
+
+{
+  "statut": "PAYEE"
+}
+
+### ---------- Commandes: error cases ----------
+
+### C6. Create without clientId -> 400
+POST {{baseUrl}}/commandes
+Content-Type: application/json
+
+{}
+
+### C7. Create with an invalid clientId and statut -> 400
+POST {{baseUrl}}/commandes
+Content-Type: application/json
+
+{
+  "clientId": "abc",
+  "statut": "PERDUE"
+}
+
+### C8. Create for an unknown client -> 404
+POST {{baseUrl}}/commandes
+Content-Type: application/json
+
+{
+  "clientId": 999999
+}
+
+### C9. Update with an invalid statut -> 400
+PATCH {{baseUrl}}/commandes/{{commandeId}}
+Content-Type: application/json
+
+{
+  "statut": "PERDUE"
+}
+
+### C10. Update without statut (clientId cannot be changed) -> 400
+PATCH {{baseUrl}}/commandes/{{commandeId}}
+Content-Type: application/json
+
+{
+  "clientId": 1
+}
+
+### C11. Invalid id -> 400
+GET {{baseUrl}}/commandes/abc
+
+### C12. Get an unknown commande -> 404
+GET {{baseUrl}}/commandes/999999
+
+### C13. Update an unknown commande -> 404
+PATCH {{baseUrl}}/commandes/999999
+Content-Type: application/json
+
+{
+  "statut": "LIVREE"
+}
+
+### C14. Delete an unknown commande -> 404
+DELETE {{baseUrl}}/commandes/999999
+
+### C15. Delete a client who still has a commande -> 409
+DELETE {{baseUrl}}/clients/{{cmdClientId}}
+
+
+### ============ LIGNES DE COMMANDE ============
+### Run the COMMANDES section first (C1 and C2): these lines use its commande.
+### produitId is not checked against Produit yet (Member B's model).
+
+### L1. Add a ligne to the commande -> 201
+# @name createLigne
+POST {{baseUrl}}/lignesCommande
+Content-Type: application/json
+
+{
+  "commandeId": {{commandeId}},
+  "produitId": 1,
+  "quantite": 2,
+  "prixUnitaire": 19.99
+}
+
+### Id of the ligne created above
+@ligneId = {{createLigne.response.body.id}}
+
+### L2. Get all lignes -> 200
+GET {{baseUrl}}/lignesCommande
+
+### L3. Get one ligne -> 200
+GET {{baseUrl}}/lignesCommande/{{ligneId}}
+
+### L4. Update quantite and prixUnitaire -> 200
+PATCH {{baseUrl}}/lignesCommande/{{ligneId}}
+Content-Type: application/json
+
+{
+  "quantite": 3,
+  "prixUnitaire": "18.50"
+}
+
+### L5. The commande total is now 3 x 18.50 = "55.50" -> 200
+GET {{baseUrl}}/commandes/{{commandeId}}
+
+### ---------- Lignes: error cases ----------
+
+### L6. Create with missing fields -> 400
+POST {{baseUrl}}/lignesCommande
+Content-Type: application/json
+
+{
+  "commandeId": {{commandeId}}
+}
+
+### L7. Create with invalid values -> 400
+POST {{baseUrl}}/lignesCommande
+Content-Type: application/json
+
+{
+  "commandeId": {{commandeId}},
+  "produitId": -1,
+  "quantite": 0,
+  "prixUnitaire": 9.999
+}
+
+### L8. Same produit twice in the same commande -> 409
+POST {{baseUrl}}/lignesCommande
+Content-Type: application/json
+
+{
+  "commandeId": {{commandeId}},
+  "produitId": 1,
+  "quantite": 1,
+  "prixUnitaire": 19.99
+}
+
+### L9. Create for an unknown commande -> 404
+POST {{baseUrl}}/lignesCommande
+Content-Type: application/json
+
+{
+  "commandeId": 999999,
+  "produitId": 1,
+  "quantite": 1,
+  "prixUnitaire": 10
+}
+
+### L10. Update with no accepted field (commandeId cannot be changed) -> 400
+PATCH {{baseUrl}}/lignesCommande/{{ligneId}}
+Content-Type: application/json
+
+{
+  "commandeId": 1
+}
+
+### L11. Invalid id -> 400
+GET {{baseUrl}}/lignesCommande/abc
+
+### L12. Get an unknown ligne -> 404
+GET {{baseUrl}}/lignesCommande/999999
+
+### L13. Delete an unknown ligne -> 404
+DELETE {{baseUrl}}/lignesCommande/999999
+
+
+### ============ CLEANUP (run last, in order) ============
+
+### X1. Delete the ligne -> 200
+DELETE {{baseUrl}}/lignesCommande/{{ligneId}}
+
+### X2. Delete the commande (its remaining lignes are deleted too) -> 200
+DELETE {{baseUrl}}/commandes/{{commandeId}}
+
+### X3. The client has no commande left, so it can be deleted -> 200
+DELETE {{baseUrl}}/clients/{{cmdClientId}}
