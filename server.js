@@ -18,6 +18,28 @@ if (!process.env.DATABASE_URL) {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// CORS: lets the frontend (served by VS Code Live Server) call this API.
+// A browser only lets a page read answers from another address (origin)
+// if the server sends Access-Control-Allow-Origin with that origin.
+const ALLOWED_ORIGINS = ["http://127.0.0.1:5500", "http://localhost:5500"];
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Vary", "Origin");
+  }
+  // Before a POST/PATCH/DELETE with JSON, the browser sends an OPTIONS
+  // "preflight" request to ask for permission: answer it with no content.
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+  next();
+});
+
+// Placed after CORS so that even "invalid JSON" errors carry the CORS headers.
 app.use(express.json());
 
 app.use("/clients", clientsRouter);

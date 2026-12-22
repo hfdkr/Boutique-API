@@ -85,6 +85,13 @@ function badge(label, classes) {
   return `<span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${classes}">${escapeHtml(label)}</span>`;
 }
 
+// 4 -> ★★★★☆ (HTML, with a text label for screen readers)
+export function starsHtml(note) {
+  const value = Math.max(0, Math.min(5, Number(note) || 0));
+  return `<span class="whitespace-nowrap text-amber-500" role="img" aria-label="${value} sur 5">` +
+    `${"★".repeat(value)}<span class="text-slate-300">${"★".repeat(5 - value)}</span></span>`;
+}
+
 // { prenom: "Sara", nom: "Alaoui" } -> "Sara Alaoui"
 export function fullName(client) {
   if (!client) return "Client inconnu";

@@ -9,27 +9,25 @@ import { refreshIcons } from "./ui.js";
 const ROOT = new URL("../", import.meta.url);
 const link = (path) => new URL(path, ROOT).href;
 
-// ready: false = page planned for Phase 2, shown but not clickable yet.
+// Menu entries, in display order. "path" is relative to the frontend folder.
 const NAV_ITEMS = [
-  { id: "dashboard", label: "Tableau de bord", icon: "layout-dashboard", path: "index.html", ready: true },
-  { id: "clients", label: "Clients", icon: "users", path: "pages/clients.html", ready: true },
-  { id: "categories", label: "Catégories", icon: "tags", path: "pages/categories.html", ready: false },
-  { id: "produits", label: "Produits", icon: "package", path: "pages/produits.html", ready: false },
-  { id: "commandes", label: "Commandes", icon: "shopping-cart", path: "pages/commandes.html", ready: false },
-  { id: "lignes", label: "Lignes de commande", icon: "list-ordered", path: "pages/lignes-commande.html", ready: false },
-  { id: "avis", label: "Avis", icon: "star", path: "pages/avis.html", ready: false },
+  { id: "dashboard", label: "Tableau de bord", icon: "layout-dashboard", path: "index.html" },
+  { id: "clients", label: "Clients", icon: "users", path: "pages/clients.html" },
+  { id: "categories", label: "Catégories", icon: "tags", path: "pages/categories.html" },
+  { id: "produits", label: "Produits", icon: "package", path: "pages/produits.html" },
+  { id: "commandes", label: "Commandes", icon: "shopping-cart", path: "pages/commandes.html" },
+  { id: "lignes", label: "Lignes de commande", icon: "list-ordered", path: "pages/lignes-commande.html" },
+  { id: "avis", label: "Avis", icon: "star", path: "pages/avis.html" },
 ];
+
+// Exported so pages can link to each other (e.g. an order -> its lines).
+export function pageUrl(id, query = "") {
+  const item = NAV_ITEMS.find((i) => i.id === id);
+  return link(item.path) + query;
+}
 
 function navItemHtml(item, activeId) {
   const base = "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition";
-  if (!item.ready) {
-    return `
-      <span class="${base} cursor-not-allowed text-slate-400" title="Disponible dans la phase 2">
-        <i data-lucide="${item.icon}" class="size-[18px]"></i>
-        <span class="flex-1">${item.label}</span>
-        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-400">Bientôt</span>
-      </span>`;
-  }
   const isActive = item.id === activeId;
   const state = isActive
     ? "bg-indigo-50 text-indigo-700"

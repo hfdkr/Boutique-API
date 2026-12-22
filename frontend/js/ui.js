@@ -142,6 +142,44 @@ export const BUTTON = {
     "inline-flex size-8 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-700",
 };
 
+// Small icon button used in table rows (voir / modifier / supprimer).
+// The page listens for clicks on [data-action] and reads data-id.
+export function iconButtonHtml({ action, id, icon, label, danger = false }) {
+  const hover = danger ? "hover:bg-rose-50 hover:text-rose-600" : "";
+  return `
+    <button type="button" data-action="${action}" data-id="${escapeHtml(id)}" class="${BUTTON.icon} ${hover}"
+            title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">
+      <i data-lucide="${icon}" class="size-4"></i>
+    </button>`;
+}
+
+// ---------- List toolbar ----------
+
+// Search field shown above a list. The page listens to [data-search].
+export function searchInputHtml(placeholder) {
+  return `
+    <label class="relative block w-full sm:max-w-xs">
+      <span class="sr-only">${escapeHtml(placeholder)}</span>
+      <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"></i>
+      <input type="search" data-search placeholder="${escapeHtml(placeholder)}"
+             class="w-full rounded-lg border-0 py-2 pl-9 pr-3 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600">
+    </label>`;
+}
+
+// Drop-down list used to filter a list. The page listens to [data-filter="name"].
+// options: [{ value, label }]; the first choice ("") means "no filter".
+export function filterSelectHtml({ name, label, allLabel, options, selected = "" }) {
+  return `
+    <label class="block w-full sm:w-auto">
+      <span class="sr-only">${escapeHtml(label)}</span>
+      <select data-filter="${name}"
+              class="w-full rounded-lg border-0 py-2 pl-3 pr-8 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:w-auto">
+        <option value="">${escapeHtml(allLabel)}</option>
+        ${options.map((o) => `<option value="${escapeHtml(o.value)}" ${String(o.value) === String(selected) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}
+      </select>
+    </label>`;
+}
+
 // Disables a button and shows a spinner while a request is running.
 export function setButtonLoading(button, isLoading, loadingText = "Enregistrement…") {
   if (isLoading) {
