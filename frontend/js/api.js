@@ -4,7 +4,11 @@
 
 // Address of the Express API (see server.js). No secret here: the database
 // password stays on the server, in the backend's .env file.
-export const API_URL = "http://localhost:3000";
+// Local (Live Server / file / tests): the API runs on port 3000.
+// On Vercel the frontend and the API share one address, so use that address.
+const HOST = globalThis.location?.hostname;
+const IS_LOCAL = !HOST || HOST === "localhost" || HOST === "127.0.0.1";
+export const API_URL = IS_LOCAL ? "http://localhost:3000" : globalThis.location.origin;
 
 // French messages used when the API did not send its own message.
 const DEFAULT_MESSAGES = {
