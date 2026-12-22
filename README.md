@@ -13,8 +13,8 @@ REST API for managing a small online shop (clients, product catalogue, orders an
 
 | Team member | Resources |
 |---|---|
-| Member A | Clients, Commandes, Lignes de commande |
-| Member B | Catégories, Produits, Avis |
+| Hafid | Clients, Commandes, Lignes de commande |
+| Ilyas | Catégories, Produits, Avis |
 
 ---
 
