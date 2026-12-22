@@ -1,0 +1,106 @@
+@baseUrl = http://localhost:3000
+
+### ============ CLIENTS ============
+
+### 1. Create a valid client -> 201
+# @name createClient
+POST {{baseUrl}}/clients
+Content-Type: application/json
+
+{
+  "nom": "Alaoui",
+  "prenom": "Sara",
+  "email": "sara.alaoui@example.com",
+  "telephone": "+212 6 12 34 56 78",
+  "adresse": "12 rue des Fleurs, Casablanca"
+}
+
+### Id of the client created above (used by the next requests)
+@clientId = {{createClient.response.body.id}}
+
+### 2. Get all clients -> 200
+GET {{baseUrl}}/clients
+
+### 3. Get one client -> 200
+GET {{baseUrl}}/clients/{{clientId}}
+
+### 4. Update a client (only some fields) -> 200
+PATCH {{baseUrl}}/clients/{{clientId}}
+Content-Type: application/json
+
+{
+  "telephone": "+212 6 98 76 54 32",
+  "adresse": null
+}
+
+### ---------- Error cases ----------
+
+### 5. Create with missing required fields -> 400
+POST {{baseUrl}}/clients
+Content-Type: application/json
+
+{
+  "nom": "Benali"
+}
+
+### 6. Create with an invalid email and an empty name -> 400
+POST {{baseUrl}}/clients
+Content-Type: application/json
+
+{
+  "nom": "",
+  "prenom": "Youssef",
+  "email": "pas-un-email"
+}
+
+### 7. Create with invalid JSON -> 400
+POST {{baseUrl}}/clients
+Content-Type: application/json
+
+{ "nom": "Test", }
+
+### 8. Create with an email already used -> 409
+POST {{baseUrl}}/clients
+Content-Type: application/json
+
+{
+  "nom": "Alaoui",
+  "prenom": "Sara",
+  "email": "sara.alaoui@example.com"
+}
+
+### 9. Update with no valid field -> 400
+PATCH {{baseUrl}}/clients/{{clientId}}
+Content-Type: application/json
+
+{
+  "age": 30
+}
+
+### 10. Invalid id (not a number) -> 400
+GET {{baseUrl}}/clients/abc
+
+### 11. Get an unknown id -> 404
+GET {{baseUrl}}/clients/999999
+
+### 12. Update an unknown id -> 404
+PATCH {{baseUrl}}/clients/999999
+Content-Type: application/json
+
+{
+  "nom": "Inconnu"
+}
+
+### 13. Delete an unknown id -> 404
+DELETE {{baseUrl}}/clients/999999
+
+### 14. Unknown route -> 404
+GET {{baseUrl}}/route-inexistante
+
+### ---------- Cleanup ----------
+
+### 15. Delete the client created in step 1 -> 200
+DELETE {{baseUrl}}/clients/{{clientId}}
+
+### 16. Get the deleted client again -> 404
+GET {{baseUrl}}/clients/{{clientId}}
