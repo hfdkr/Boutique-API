@@ -182,6 +182,7 @@ export function filterSelectHtml({ name, label, allLabel, options, selected = ""
 
 // Disables a button and shows a spinner while a request is running.
 export function setButtonLoading(button, isLoading, loadingText = "Enregistrement…") {
+  button.setAttribute("aria-busy", isLoading ? "true" : "false");
   if (isLoading) {
     button.dataset.originalHtml = button.innerHTML;
     button.disabled = true;

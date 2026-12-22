@@ -12,8 +12,9 @@ import {
 } from "./ui.js";
 import {
   openFormModal, confirmAndDelete, notFoundError,
-  toWholeNumber, isPositiveInt, normalizePrice, isValidPrice, MAX_INT,
+  toWholeNumber, isPositiveInt, normalizePrice, isValidPrice,
 } from "./crud.js";
+import { checkQuantite, watchQuantite } from "./stock.js";
 import {
   escapeHtml, formatMoney, formatPrice, toCents, fullName, normalizeText, plural, statutBadge, STATUTS,
 } from "./format.js";
@@ -228,7 +229,7 @@ function openLigneForm(ligne = null) {
     fields,
     values,
     submitLabel: isEdit ? "Enregistrer" : "Ajouter la ligne",
-    validate: (v) => validateLigne(v, isEdit),
+    validate: (v) => validateLigne(v, isEdit, quantiteCheck.stock),
     send: (data) => (isEdit ? api.patch(`/lignesCommande/${ligne.id}`, data) : api.post("/lignesCommande", data)),
     successMessage: isEdit ? "Ligne modifiée avec succès." : "Ligne ajoutée avec succès.",
     onSuccess: loadLignes,
@@ -241,22 +242,50 @@ function openLigneForm(ligne = null) {
     },
   });
 
+  // Live check of the quantity against the chosen produit's stock.
+  const quantiteCheck = watchQuantite(form, {
+    stock: isEdit ? findProduit(ligne.produitId)?.stock ?? null : null,
+    showAtOnce: isEdit,
+  });
+  const checkStock = (produitId) => refreshStock(produitId, quantiteCheck);
+
   // Choosing a produit fills the price with the produit's current price.
   if (!isEdit) {
     form.elements.produitId.addEventListener("change", (event) => {
       const produit = findProduit(Number(event.target.value));
       if (produit) form.elements.prixUnitaire.value = String(produit.prix).replace(".", ",");
+      checkStock(produit?.id ?? null);
     });
+  } else {
+    checkStock(ligne.produitId);
   }
 }
 
-// Same rules as routes/lignesCommande.js in the backend.
-function validateLigne(values, isEdit) {
+// Gives the quantity check the stock loaded with the page at once,
+// then the current stock read from GET /produits/:id.
+let latestStockRequest = 0;
+async function refreshStock(produitId, quantite) {
+  quantite.setStock(findProduit(produitId)?.stock ?? null);
+  if (produitId === null) return;
+
+  const request = ++latestStockRequest;
+  try {
+    const produit = await api.get(`/produits/${produitId}`);
+    if (request !== latestStockRequest) return; // another produit was chosen meanwhile
+    produits = produits.map((p) => (p.id === produit.id ? { ...p, stock: produit.stock } : p));
+    quantite.setStock(produit.stock);
+  } catch {
+    // Keep the stock loaded with the page: the check still runs with it.
+  }
+}
+
+// Same rules as routes/lignesCommande.js in the backend, plus the stock check.
+function validateLigne(values, isEdit, stock) {
   const errors = {};
-  const quantite = toWholeNumber(values.quantite);
+  const { quantite, error: quantiteError } = checkQuantite(values.quantite, stock);
   const prixUnitaire = normalizePrice(values.prixUnitaire);
 
-  if (!Number.isInteger(quantite) || quantite < 1 || quantite > MAX_INT) errors.quantite = "La quantité doit être un nombre entier d'au moins 1.";
+  if (quantiteError) errors.quantite = quantiteError;
   if (!prixUnitaire) errors.prixUnitaire = "Le prix unitaire est obligatoire.";
   else if (!isValidPrice(prixUnitaire)) errors.prixUnitaire = "Prix positif, avec au maximum 2 décimales (ex. 19,99).";
 

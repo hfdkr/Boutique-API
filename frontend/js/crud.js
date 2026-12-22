@@ -91,15 +91,18 @@ function readForm(form, fields) {
   return Object.fromEntries(fields.map((f) => [f.name, form.elements[f.name].value.trim()]));
 }
 
+// Shows (or clears, when error is null) the message under one field
+// and outlines the field in red while it is invalid.
+export function showFieldError(form, name, error) {
+  form.elements[name].setAttribute("aria-invalid", error ? "true" : "false");
+  const message = form.querySelector(`#error-${name}`);
+  message.textContent = error ?? "";
+  message.classList.toggle("hidden", !error);
+}
+
 // Shows the message of each invalid field under it, and focuses the first one.
 function showFieldErrors(form, fields, errors) {
-  for (const field of fields) {
-    const error = errors[field.name];
-    form.elements[field.name].setAttribute("aria-invalid", error ? "true" : "false");
-    const message = form.querySelector(`#error-${field.name}`);
-    message.textContent = error ?? "";
-    message.classList.toggle("hidden", !error);
-  }
+  for (const field of fields) showFieldError(form, field.name, errors[field.name]);
   form.querySelector('[aria-invalid="true"]')?.focus();
 }
 
