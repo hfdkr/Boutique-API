@@ -116,6 +116,11 @@ router.post("/", async (req, res) => {
     throw httpError(404, `Commande ${data.commandeId} introuvable`);
   }
 
+  const produit = await prisma.produit.findUnique({ where: { id: data.produitId } });
+  if (!produit) {
+    throw httpError(404, `Produit ${data.produitId} introuvable`);
+  }
+
   // A produit already in this commande gives a 409 (unique commandeId + produitId).
   const ligne = await prisma.ligneCommande.create({ data });
   res.status(201).json(ligne);

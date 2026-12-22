@@ -216,7 +216,33 @@ DELETE {{baseUrl}}/clients/{{cmdClientId}}
 
 ### ============ LIGNES DE COMMANDE ============
 ### Run the COMMANDES section first (C1 and C2): these lines use its commande.
-### produitId is not checked against Produit yet (Member B's model).
+### A ligne needs a real produit, so P1 and P2 create one with Member B's endpoints.
+
+### P1. Create a test categorie (Member B's endpoint) -> 201
+# @name testCategorie
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{
+  "nom": "Test lignes de commande",
+  "description": "Catégorie créée pour tester les lignes de commande"
+}
+
+### P2. Create a test produit in that categorie (Member B's endpoint) -> 201
+# @name testProduit
+POST {{baseUrl}}/produits
+Content-Type: application/json
+
+{
+  "nom": "T-shirt coton bio",
+  "prix": 19.99,
+  "stock": 50,
+  "categorieId": {{testCategorie.response.body.id}}
+}
+
+### Ids of the test categorie and produit
+@categorieId = {{testCategorie.response.body.id}}
+@produitId = {{testProduit.response.body.id}}
 
 ### L1. Add a ligne to the commande -> 201
 # @name createLigne
@@ -225,7 +251,7 @@ Content-Type: application/json
 
 {
   "commandeId": {{commandeId}},
-  "produitId": 1,
+  "produitId": {{produitId}},
   "quantite": 2,
   "prixUnitaire": 19.99
 }
@@ -278,7 +304,7 @@ Content-Type: application/json
 
 {
   "commandeId": {{commandeId}},
-  "produitId": 1,
+  "produitId": {{produitId}},
   "quantite": 1,
   "prixUnitaire": 19.99
 }
@@ -289,7 +315,18 @@ Content-Type: application/json
 
 {
   "commandeId": 999999,
-  "produitId": 1,
+  "produitId": {{produitId}},
+  "quantite": 1,
+  "prixUnitaire": 10
+}
+
+### L9b. Create for an unknown produit -> 404
+POST {{baseUrl}}/lignesCommande
+Content-Type: application/json
+
+{
+  "commandeId": {{commandeId}},
+  "produitId": 999999,
   "quantite": 1,
   "prixUnitaire": 10
 }
@@ -322,3 +359,9 @@ DELETE {{baseUrl}}/commandes/{{commandeId}}
 
 ### X3. The client has no commande left, so it can be deleted -> 200
 DELETE {{baseUrl}}/clients/{{cmdClientId}}
+
+### X4. Delete the test produit (Member B's endpoint) -> 200
+DELETE {{baseUrl}}/produits/{{produitId}}
+
+### X5. Delete the test categorie (Member B's endpoint) -> 200
+DELETE {{baseUrl}}/categories/{{categorieId}}
